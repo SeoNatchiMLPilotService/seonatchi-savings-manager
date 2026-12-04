@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="tl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101318">
+<title>SeoNatchi Money Manager</title>
+<style>
+:root{--bg:#101318;--panel:#191e25;--panel2:#222a33;--line:#303944;--text:#e7e9ec;--muted:#9aa3ad;--cyan:#9aafbf;--green:#8fba9d;--red:#cf8585;--gold:#c6ad78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Segoe UI,Arial}header,main{max-width:1180px;margin:auto;padding:18px}header .brand{font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:800}h1{margin:4px 0;font-size:25px}header p,.muted,.hint{color:var(--muted)}header p{margin:0;font-size:12px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px}.card small{color:var(--muted)}.card strong{display:block;font-size:21px;margin-top:5px;overflow-wrap:anywhere}.green{color:var(--green)}.cyan{color:var(--cyan)}.gold{color:var(--gold)}.tabs{display:flex;gap:7px;overflow:auto;padding:8px 0 12px}.tab,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 13px;border-radius:9px;font-weight:700;white-space:nowrap;cursor:pointer}.tab.active{background:#35414c;border-color:#617486}.btn.primary{background:#91a8ba;color:#101820;border:0}.btn.danger{background:#402b2e;border-color:#68464a}.btn.small{padding:6px 9px;font-size:12px}.section{display:none}.section.active{display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel h2{font-size:16px;margin:0 0 12px}.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:11px;color:var(--muted);font-weight:700}input,select,textarea{width:100%;background:#131920;color:var(--text);border:1px solid #37424d;border-radius:8px;padding:11px;font:inherit;min-width:0}textarea{min-height:70px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hint{font-size:11px;line-height:1.5}.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:top}th{color:var(--muted)}.pill{font-size:10px;background:#26372d;color:var(--green);border-radius:20px;padding:4px 7px}.progress{height:8px;background:#303944;border-radius:20px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--green)}.hide{display:none!important}.notice{border:1px solid #46515c;background:#202831;padding:10px;border-radius:9px;font-size:12px;color:#c6d0d9}.dangertext{color:var(--red)}footer{text-align:center;color:var(--muted);padding:25px;font-size:11px}
+@media(max-width:760px){header,main{padding:13px}.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}.card strong{font-size:18px}}@media(max-width:390px){.form{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><div class="brand">SEONATCHI • PERSONAL + BUSINESS FINANCE</div><h1>💰 SeoNatchi Money Manager</h1><p>Local-only tracker • Dark Graphite • CSV backup / restore</p></header>
+<main>
+<div class="cards">
+ <div class="card"><small>Long-term savings</small><strong class="green" id="kSavings">₱0.00</strong><small id="goalLabel">0% of ₱100,000 goal</small><div class="progress"><span id="goalBar"></span></div></div>
+ <div class="card"><small>Total client net profit</small><strong id="kProfit">₱0.00</strong><small>After piloter + direct costs</small></div>
+ <div class="card"><small>Facebook boost this month</small><strong class="gold" id="kBoost">₱0.00</strong><small>Allocated less ad spend</small></div>
+ <div class="card"><small>Tracked expenses this month</small><strong id="kExpenses">₱0.00</strong><small>Outflows recorded</small></div>
+ <div class="card"><small>MC Taxi net income this month</small><strong class="green" id="kTaxi">₱0.00</strong><small id="kTaxiGross">Gross: ₱0.00 • After wallet, gas & food</small></div>
+</div>
+<nav class="tabs">
+<button class="tab active" data-tab="dashboard">Overview</button><button class="tab" data-tab="income">Client Income</button><button class="tab" data-tab="taxi">MC Taxi</button><button class="tab" data-tab="ads">Facebook Ads</button><button class="tab" data-tab="wallet">GCash</button><button class="tab" data-tab="spending">Fuel & Supplies</button><button class="tab" data-tab="fixed">Subscriptions</button><button class="tab" data-tab="debts">Utang</button><button class="tab" data-tab="history">All Records</button><button class="tab" data-tab="backup">Backup / Settings</button>
+</nav>
+<section id="dashboard" class="section active">
+ <div class="grid">
+  <div class="panel"><h2>📊 Profit allocation</h2><div id="allocRows"></div><p class="hint">Every client transaction: set aside 10% for savings, 5% for gala, and 5% for wants (20% total). The remaining 80% stays available for business/personal expenses, including Facebook ads.</p><div class="row"><span>Remaining savings goal</span><b id="goalRemaining">₱100,000.00</b></div></div>
+  <div class="panel"><h2>💸 Monthly money snapshot</h2><div id="monthlyRows"></div><p class="hint">Monthly cash-flow: actual purchases are counted once from their own modules. Facebook Ads are grouped by campaign start date. Debt installments are counted from the debt payment ledger. GCash Cash Out is shown separately and compared with Cash-paid expenses; it is not added again to actual expenses.</p></div>
+  <div class="panel"><h2>⛽ Fuel & pet supplies</h2><div id="supplyRows"></div></div>
+  <div class="panel"><h2>📣 Ad performance</h2><div id="adRows"></div></div>
+ </div>
+ <div class="panel" style="margin-top:12px"><h2>📅 Daily income & expenses monitor</h2><div id="dailyMonitor"></div><p class="hint">Last 14 days including today. Client income uses Date received. Expenses include paid expenses, paid subscriptions, debt payments, Facebook Ads, and client-related piloter/direct costs. Unpaid entries and GCash Cash Out wallet movements are not counted as expenses.</p></div><div class="panel" style="margin-top:12px"><h2>🔔 Upcoming Payments</h2><div id="upcomingPayments"></div><p class="hint">Reminders are shown when you open the tracker. Walang background notification kapag sarado ang browser.</p></div><div class="panel" style="margin-top:12px"><h2>Recent activity</h2><div id="recent"></div></div>
+</section>
+<section id="income" class="section"><div class="grid">
+ <div class="panel"><h2 id="incomeTitle">➕ Add client transaction</h2><form id="incomeForm" class="form">
+ <div class="field"><label>Date received</label><input type="date" name="date" required></div><div class="field"><label>Client name</label><input name="name" required placeholder="Client name"></div>
+ <div class="field"><label>Client payment (₱)</label><input type="number" name="payment" min="0" step=".01" required></div><div class="field"><label>Piloter payout (₱)</label><input type="number" name="pilot" min="0" step=".01" value="0"></div>
+ <div class="field"><label>Direct business costs (₱)</label><input type="number" name="cost" min="0" step=".01" value="0"></div><div class="field"><label>Payment method</label><select name="method"><option>GCash</option><option>Maya</option><option>Bank</option><option>Cash</option><option>Other</option></select></div>
+ <div class="field"><label>Lead source</label><select name="source"><option>Facebook Boost</option><option>Organic Facebook</option><option>Referral</option><option>Repeat Client</option><option>Other</option></select></div><div class="field"><label>Campaign (optional)</label><input name="campaign" placeholder="e.g. Dec Promo 01"></div>
+ <div class="field full"><label>Notes</label><input name="notes" placeholder="Optional"></div><div class="field full"><div class="notice" id="incomeCalc">Net profit: ₱0.00 • Savings: ₱0.00</div></div>
+ </form><div class="actions"><button class="btn primary" onclick="submitForm('incomeForm','clients')">Save client</button><button class="btn" onclick="resetForm('incomeForm')">Clear</button><button class="btn danger hide" id="cancelIncome" onclick="cancelEdit('incomeForm')">Cancel edit</button></div></div>
+ <div class="panel"><h2>Client income summary</h2><div id="incomeSummary"></div><p class="hint">Net profit = client payment − piloter payout − direct business costs. Savings and fund allocations are computed automatically from net profit.</p></div></div>
+ <div class="panel" style="margin-top:12px"><h2>📅 Daily client payment reports</h2><div id="clientDailyReports"></div><p class="hint">Grouped by the actual Date Received. Shows how many clients paid each day and the total payments, piloter payouts, direct costs, and net profit for that date.</p></div></section>
+<section id="taxi" class="section"><div class="grid">
+ <div class="panel"><h2 id="taxiTitle">🏍️ Add MC Taxi daily record</h2><form id="taxiForm" class="form">
+ <div class="field"><label>Date of work</label><input type="date" name="date" required></div>
+ <div class="field"><label>Gross earnings (₱)</label><input type="number" name="gross" min="0" step=".01" required></div>
+ <div class="field"><label>Move It Cash Wallet / commission deduction (₱)</label><input type="number" name="walletDeduction" min="0" step=".01" value="0" required></div>
+ <div class="field"><label>Gas expense (₱)</label><input type="number" name="gas" min="0" step=".01" value="0" required></div>
+ <div class="field"><label>Food expense (₱)</label><input type="number" name="food" min="0" step=".01" value="0" required></div>
+ <div class="field"><label>Other work expenses (₱)</label><input type="number" name="other" min="0" step=".01" value="0" required></div>
+ <div class="field"><label>Long-term savings set aside (₱)</label><input type="number" name="taxiSavings" min="0" step=".01" value="0" required></div>
+ <div class="field"><label>Gala fund set aside (₱)</label><input type="number" name="taxiGala" min="0" step=".01" value="0" required></div>
+ <div class="field"><label>Wants fund set aside (₱)</label><input type="number" name="taxiWants" min="0" step=".01" value="0" required></div>
+ <div class="field"><label>Motor maintenance fund set aside (₱)</label><input type="number" name="taxiMotor" min="0" step=".01" value="0" required></div>
+ <div class="field full"><label>Notes</label><input name="notes" placeholder="Optional"></div>
+ </form><div class="actions"><button class="btn primary" onclick="submitForm('taxiForm','taxi')">Save daily record</button><button class="btn" onclick="resetForm('taxiForm')">Clear</button><button class="btn danger hide" id="cancelTaxi" onclick="cancelEdit('taxiForm')">Cancel edit</button></div>
+ <p class="hint">Net MC Taxi income = Gross earnings − Cash Wallet / commission deduction − gas − food − other work expenses. Encode expenses here only; huwag nang i-record ulit sa general expenses para hindi madoble sa combined totals.</p></div>
+ <div class="panel"><h2>MC Taxi summary</h2><div id="taxiSummary"></div></div></div>
+ <div class="panel" style="margin-top:12px"><h2>MC Taxi daily records</h2><div id="taxiTable"></div></div></section>
+<section id="ads" class="section"><div class="grid">
+ <div class="panel"><h2 id="adTitle">➕ Record boost campaign</h2><form id="adForm" class="form">
+ <div class="field"><label>Campaign name</label><input name="name" required placeholder="December Promo 01"></div><div class="field"><label>Start date</label><input type="date" name="start" required></div>
+ <div class="field"><label>End date</label><input type="date" name="end"></div><div class="field"><label>Ad spend (₱)</label><input type="number" name="spend" min="0" step=".01" required></div><div class="field"><label>Payment method for ads</label><select name="method"><option>GCash</option><option>Cash</option><option>Maya</option><option>Bank</option><option>Other</option></select></div>
+ <div class="field"><label>Clients acquired</label><input type="number" name="clients" min="0" step="1" value="0"></div><div class="field"><label>Revenue from campaign clients (₱)</label><input type="number" name="revenue" min="0" step=".01" value="0"></div>
+ <div class="field"><label>Piloter payout + direct costs (₱)</label><input type="number" name="costs" min="0" step=".01" value="0"></div><div class="field"><label>Notes</label><input name="notes"></div>
+ </form><div class="actions"><button class="btn primary" onclick="submitForm('adForm','ads')">Save campaign</button><button class="btn" onclick="resetForm('adForm')">Clear</button><button class="btn danger hide" id="cancelAd" onclick="cancelEdit('adForm')">Cancel edit</button></div><p class="hint">Campaign contribution = campaign revenue − piloter/direct costs. ROI = (contribution − ad spend) ÷ ad spend × 100. If zero clients and ad spend exists, ROI is -100%.</p></div>
+ <div class="panel"><h2>Campaign performance</h2><div id="adSummary"></div></div></div><div class="panel" style="margin-top:12px"><h2>Campaign records</h2><div id="adTable"></div></div></section>
+<section id="wallet" class="section"><div class="grid">
+ <div class="panel"><h2 id="walletTitle">➕ Add GCash transaction</h2><form id="walletForm" class="form">
+ <div class="field"><label>Date</label><input type="date" name="date" required></div><div class="field"><label>Transaction type</label><select name="type"><option>Cash In</option><option>Cash Out</option><option>Transfer to Bank</option></select></div>
+ <div class="field"><label>Amount (₱)</label><input type="number" name="amount" min="0" step=".01" required></div><div class="field"><label>Source / Destination</label><input name="party" placeholder="e.g. Cash wallet / BPI bank"></div><div class="field"><label>Reference number (optional)</label><input name="reference"></div><div class="field full"><label>Notes</label><input name="notes"></div>
+ </form><div class="actions"><button class="btn primary" onclick="submitForm('walletForm','wallet')">Save GCash transaction</button><button class="btn" onclick="resetForm('walletForm')">Clear</button><button class="btn danger hide" id="cancelWallet" onclick="cancelEdit('walletForm')">Cancel edit</button></div><p class="hint">GCash board = wallet movement lang: Cash In, Cash Out, at Transfer to Bank. I-record ang Cash Out dito, tapos i-record nang paisa-isa ang lahat ng binili sa tamang expense module at piliin ang payment method. Dashboard will compare Cash Out against all Cash-paid expenses.</p></div>
+ <div class="panel"><h2>GCash overview</h2><div id="walletSummary"></div></div></div><div class="panel" style="margin-top:12px"><h2>GCash transaction history</h2><div id="walletTable"></div></div></section>
+<section id="spending" class="section"><div class="grid">
+ <div class="panel"><h2 id="spendTitle">➕ Add fuel / supply / personal expense</h2><form id="spendForm" class="form">
+ <div class="field"><label>Date purchased / paid</label><input type="date" name="date" required></div><div class="field"><label>Category</label><select name="category"><option>Fuel</option><option>Dog Food</option><option>Cat Food</option><option>Pet Diapers</option><option>Litter Sand</option><option>Other Pet Supplies</option><option>Subscription</option><option>Personal</option><option>Food</option><option>Motor Maintenance</option><option>Bills</option><option>Other</option></select></div>
+ <div class="field"><label>Item / Details</label><input name="item" placeholder="e.g. ₱300 gasoline / 10kg dog food"></div><div class="field"><label>Amount (₱)</label><input type="number" name="amount" min="0" step=".01" required></div>
+ <div class="field"><label>Quantity / pack size (optional)</label><input name="quantity" placeholder="e.g. 10kg, 1 pack, 20 pcs"></div><div class="field full"><label>Supply duration</label><div class="hint">Automatic: kapag nag-record ka ulit ng parehong supply category, iko-close ng system ang previous record at bibilangin ang araw mula purchase date hanggang next purchase date.</div></div>
+ <div class="field"><label>Payment status</label><select name="status"><option>Paid</option><option>Unpaid</option></select></div><div class="field"><label>Payment method</label><select name="method"><option>GCash</option><option>Cash</option><option>Maya</option><option>Bank</option><option>Other</option></select></div><div class="field full"><label>Notes</label><input name="notes"></div>
+ </form><div class="actions"><button class="btn primary" onclick="submitForm('spendForm','spending')">Save expense</button><button class="btn" onclick="resetForm('spendForm')">Clear</button><button class="btn danger hide" id="cancelSpend" onclick="cancelEdit('spendForm')">Cancel edit</button></div><p class="hint">Fuel interval is calculated from the dates of successive fuel entries. Pet supply duration is calculated automatically when you add the next purchase under the same category. For loan installments, use the Utang payment ledger only; do not add the same payment here.</p></div>
+ <div class="panel"><h2>Fuel & supplies insights</h2><div id="spendSummary"></div></div></div><div class="panel" style="margin-top:12px"><h2>Expense records</h2><div id="spendTable"></div></div></section>
+<section id="fixed" class="section"><div class="grid">
+ <div class="panel"><h2 id="subTitle">➕ Add subscription</h2><form id="subForm" class="form">
+ <div class="field"><label>Subscription name</label><input name="name" required placeholder="Prime Video / Crunchyroll"></div><div class="field"><label>Amount (₱)</label><input type="number" name="amount" min="0" step=".01" required></div>
+ <div class="field"><label>Billing cycle</label><select name="cycle"><option>Monthly</option><option>Annual</option><option>Weekly</option></select></div><div class="field"><label>First / next due date</label><input type="date" name="date" required></div><div class="field"><label>Reminder schedule</label><select name="frequency"><option value="Monthly">Monthly</option><option value="Annual">Annual</option><option value="Weekly">Weekly</option></select></div>
+ <div class="field"><label>Payment status</label><select name="paidStatus"><option>Unpaid</option><option>Paid</option></select></div><div class="field"><label>Payment method</label><select name="method"><option>GCash</option><option>Cash</option><option>Maya</option><option>Bank</option><option>Other</option></select></div>
+ </form><div class="actions"><button class="btn primary" onclick="submitForm('subForm','subscriptions')">Save subscription</button><button class="btn" onclick="resetForm('subForm')">Clear</button><button class="btn danger hide" id="cancelSub" onclick="cancelEdit('subForm')">Cancel edit</button></div></div>
+ <div class="panel"><h2>Subscription overview</h2><div id="subSummary"></div></div></div><div class="panel" style="margin-top:12px"><h2>Subscriptions</h2><div id="subTable"></div></div></section>
+<section id="debts" class="section"><div class="grid">
+ <div class="panel"><h2 id="debtTitle">➕ Add debt</h2><form id="debtForm" class="form">
+ <div class="field"><label>Creditor / debt name</label><input name="name" required placeholder="Hal. Atome, TikTok PayLater, BDO Credit Card, Juan Dela Cruz"><p class="hint">Ilagay ang mismong pangalan ng account, bangko, lending app, o taong pinagkakautangan.</p></div><div class="field"><label>Original / principal amount (₱)</label><input type="number" name="original" min="0" step=".01" required></div>
+ <div class="field"><label>Current remaining balance (₱)</label><input type="number" name="remaining" min="0" step=".01" required></div><div class="field"><label>Number of months to pay</label><input type="number" name="monthsToPay" id="debtMonths" min="1" max="60" value="6" required></div>
+ <div class="field"><label>Payment frequency / reminder</label><select name="frequency" id="debtFrequency" onchange="buildDebtSchedule()"><option value="Monthly">Monthly</option><option value="Every 15 days">Every 15 days</option></select></div>
+ <div class="field"><label>First payment due date</label><input type="date" name="nextDueDate" id="debtFirstDue" required onchange="buildDebtSchedule()"></div>
+ <div class="field"><label>Usual payment amount (₱) (optional summary)</label><input type="number" name="monthly" min="0" step=".01" value="0"></div>
+ <div class="field full"><label>Manual installment schedule — encode each amount and due date</label><div id="debtScheduleRows"></div><p class="hint">Monthly = one payment per month. Every 15 days = two scheduled payments per month. Ikaw ang maglalagay ng eksaktong amount at due date sa bawat row.</p></div>
+ <div class="field"><label>Payment status this month</label><select name="paidStatus"><option>Unpaid</option><option>Paid</option></select></div><div class="field full"><label>Notes</label><input name="notes"></div>
+ </form><p class="hint">Independent ang Original / Principal at Current Remaining Balance. Puwedeng mas mataas ang Remaining Balance kaysa Principal. I-encode lang ang aktuwal na natitirang babayaran; walang interest field at walang limit na naka-base sa principal.</p><div class="actions"><button class="btn primary" onclick="submitForm('debtForm','debts')">Save debt</button><button class="btn" onclick="resetForm('debtForm')">Clear</button><button class="btn danger hide" id="cancelDebt" onclick="cancelEdit('debtForm')">Cancel edit</button></div></div>
+ <div class="panel"><h2>Debt overview</h2><div id="debtSummary"></div></div></div><div class="panel" style="margin-top:12px"><h2>➕ Record a debt payment</h2>
+ <form id="debtPaymentForm" class="form">
+ <div class="field"><label>Debt / creditor</label><select name="debtId" id="debtPaymentSelect" required></select></div>
+ <div class="field"><label>Date paid</label><input type="date" name="date" required></div>
+ <div class="field"><label>Amount paid (₱)</label><input type="number" name="amount" min="0.01" step=".01" required></div>
+ <div class="field"><label>Payment method</label><select name="method"><option>GCash</option><option>Cash</option><option>Maya</option><option>Bank</option><option>Other</option></select></div>
+ <div class="field full"><label>Notes</label><input name="notes" placeholder="Optional"></div>
+ </form>
+ <div class="actions"><button class="btn primary" onclick="submitDebtPayment()">Save debt payment</button><button class="btn" onclick="resetForm('debtPaymentForm')">Clear</button></div>
+ <p class="hint">Bawat bayad ay may sariling date at record. Automatic na mababawas sa remaining debt balance.</p>
+ </div>
+ <div class="panel" style="margin-top:12px"><h2>Debt records & payments</h2><div id="debtTable"></div></div>
+ <div class="panel" style="margin-top:12px"><h2>Debt payment history</h2><div id="debtPaymentTable"></div></div></section>
+<section id="history" class="section"><div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2>All records</h2><select id="historyFilter" style="max-width:220px" onchange="renderHistory()"><option value="all">All active records</option><option value="clients">Client income</option><option value="ads">Boost campaigns</option><option value="wallet">GCash</option><option value="spending">Expenses</option><option value="subscriptions">Subscriptions</option><option value="debts">Debts</option><option value="trash">Recycle bin</option></select></div><div id="allTable"></div></div></section>
+<section id="backup" class="section"><div class="grid">
+ <div class="panel"><h2>📦 Backup & restore</h2><p class="hint">CSV export/import para sa regular backup. JSON backup ay optional full backup ng app data/settings.</p><div class="actions"><button class="btn primary" onclick="exportCSV()">Export all records to CSV</button><button class="btn" onclick="document.getElementById('csvFile').click()">Import / restore CSV</button><button class="btn" onclick="exportJSON()">Full JSON backup</button><button class="btn" onclick="document.getElementById('jsonFile').click()">Restore JSON backup</button></div><input id="csvFile" type="file" accept=".csv,text/csv" class="hide" onchange="importCSV(event)"><input id="jsonFile" type="file" accept=".json,application/json" class="hide" onchange="importJSON(event)"><p class="hint">CSV import adds records to your current data; it does not overwrite them. JSON restore replaces all app data, so export a backup first.</p></div>
+ <div class="panel"><h2>⚙️ Allocation settings</h2><form id="settingsForm" class="form">
+ <div class="field"><label>Long-term savings %</label><input name="savings" type="number" min="0" max="100" value="10"></div><div class="field"><label>Gala fund %</label><input name="gala" type="number" min="0" max="100" value="5"></div><div class="field"><label>Wants fund %</label><input name="wants" type="number" min="0" max="100" value="5"></div><div class="field"><label>Savings goal (₱)</label><input name="goal" type="number" min="1" value="100000"></div></form><div class="actions"><button class="btn primary" onclick="saveSettings()">Save allocation</button></div><p class="hint">Every client payment's net profit is allocated 10% savings + 5% gala + 5% wants. The remaining 80% is available for expenses and boost ads. Total allocation must not exceed 100%.</p></div></div>
+ <div class="panel" style="margin-top:12px"><h2>Privacy & data</h2><p class="hint">Local sa browser na ito ang records. Hindi ito automatic na kumokonekta sa GCash o bank. I-record manually o mag-import ng sarili mong CSV. Huwag burahin ang browser data nang walang backup.</p><button class="btn danger" onclick="if(confirm('Burahin lahat ng app data?')){localStorage.removeItem(KEY);location.reload()}">Delete all app data</button></div></section>
+<footer>SeoNatchi Money Manager • Test build 2.0 • Local-only</footer>
+</main>
+<script>
+const KEY='seonatchi_money_manager_v2';
+const CATS=['clients','taxi','ads','wallet','spending','subscriptions','debts'];
+const money=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2);
+const blank=()=>({clients:[],taxi:[],ads:[],wallet:[],spending:[],subscriptions:[],debts:[],debtPayments:[],trash:[],settings:{savings:10,gala:5,wants:5,goal:100000}});
+let data=load(),editing={};
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY));return d?{...blank(),...d,settings:{...blank().settings,...(d.settings||{})}}:blank()}catch{return blank()}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function sum(a,fn){return a.reduce((t,x)=>t+Number(fn(x)||0),0)}
+function net(c){return Math.max(0,Number(c.payment)-Number(c.pilot)-Number(c.cost))}
+function allocation(){let n=sum(data.clients,net),s=data.settings;return {net:n,savings:n*s.savings/100,gala:n*s.gala/100,wants:n*s.wants/100,available:n*(100-s.savings-s.gala-s.wants)/100};}
+function monthlyPaidExpenses(){let sp=monthRecords(data.spending).filter(x=>(x.status||'Paid')==='Paid'),su=monthRecords(data.subscriptions).filter(x=>(x.paidStatus||'Paid')==='Paid'),ad=monthRecords(data.ads,'start'),dp=monthRecords(data.debtPayments||[]);return sum(sp,x=>x.amount)+sum(su,x=>x.amount)+sum(ad,x=>x.spend)+sum(dp,x=>x.amount)}
+function formObj(form){return Object.fromEntries(new FormData(document.getElementById(form)).entries())}
+function resetForm(id){let f=document.getElementById(id);f.reset();let d=f.querySelector('[name=date], [name=start]');if(d)d.value=today()}
+function initDates(){document.querySelectorAll('input[type=date]').forEach(x=>{if(!x.value && ['date','start','nextDueDate'].includes(x.name))x.value=today()});if(document.getElementById('debtScheduleRows'))buildDebtSchedule()}
+function submitForm(form,collection){let f=document.getElementById(form),o=formObj(form),id=editing[form];if(!f.reportValidity())return;Object.keys(o).forEach(k=>{if(['amount','payment','pilot','cost','spend','clients','revenue','costs','original','interest','remaining','monthly','gross','walletDeduction','gas','food','other','taxiSavings','taxiGala','taxiWants','taxiMotor'].includes(k))o[k]=Number(o[k]||0)});
+ if(collection==='debts'){
+  o.original=Number(o.original||0);o.remaining=Number(o.remaining||0);delete o.interest;delete o.terms;
+  o.installments=readDebtSchedule();
+  if(!o.installments.length || o.installments.some(i=>!i.dueDate || !(Number(i.amount)>0))){
+   alert('Ilagay ang due date at amount na higit sa zero sa bawat installment.');return;
+  }
+  o.monthsToPay=Number(o.monthsToPay||1);
+  o.monthly=o.installments.length?o.installments[0].amount:Number(o.monthly||0);
+  if(!o.installments.length){alert('I-encode ang amount at due date ng bawat installment.');return}
+ }
+ if(id){let ix=data[collection].findIndex(x=>x.id===id);if(ix>=0){
+  let before=data[collection][ix];
+  let updated={...before,...o,updated:Date.now()};
+  if(collection==='subscriptions' && o.paidStatus==='Paid' && before.paidStatus!=='Paid' && before.date){
+   updated.lastPaidDate=before.date;
+   updated.nextDueDate=shiftDueDate(before.nextDueDate||before.date,updated.frequency||updated.cycle||'Monthly');
+  }
+  data[collection][ix]=updated;
+ }delete editing[form];document.getElementById(form.replace('Form','Title')).textContent='';let cancel=document.getElementById('cancel'+form.replace('Form','').replace(/^./,c=>c.toUpperCase()));if(cancel)cancel.classList.add('hide')}
+ else {
+  // On a new pet-supply purchase, automatically close the previous open record
+  // in the same category and calculate how many days that supply lasted.
+  const petCategories=['Dog Food','Cat Food','Pet Diapers','Litter Sand','Other Pet Supplies'];
+  if(collection==='spending' && petCategories.includes(o.category)){
+   const previous=data.spending
+    .filter(x=>x.category===o.category && x.date && !x.usedUp && x.date<=o.date)
+    .sort((a,b)=>b.date.localeCompare(a.date))[0];
+   if(previous){
+    const days=Math.max(0,Math.round((new Date(o.date+'T00:00:00')-new Date(previous.date+'T00:00:00'))/86400000));
+    previous.usedUp=o.date;
+    previous.durationDays=days;
+    previous.autoUsedUp=true;
+   }
+  }
+  data[collection].unshift({id:uid(),...o,created:Date.now()});
+ }
+ persist();resetForm(form);setTitleDefaults();alert(id?'Record updated.':'Record saved.')}
+function setTitleDefaults(){[['incomeTitle','➕ Add client transaction'],['adTitle','➕ Record boost campaign'],['walletTitle','➕ Add GCash transaction'],['spendTitle','➕ Add fuel / supply / personal expense'],['subTitle','➕ Add subscription'],['debtTitle','➕ Add debt']].forEach(([id,t])=>document.getElementById(id).textContent=t)}
+function cancelEdit(form){delete editing[form];resetForm(form);let cancel=document.getElementById('cancel'+form.replace('Form','').replace(/^./,c=>c.toUpperCase()));if(cancel)cancel.classList.add('hide');setTitleDefaults()}
+function editRecord(collection,id){let x=data[collection].find(r=>r.id===id);if(!x)return;let map={clients:'incomeForm',taxi:'taxiForm',ads:'adForm',wallet:'walletForm',spending:'spendForm',subscriptions:'subForm',debts:'debtForm'},form=map[collection],f=document.getElementById(form);editing[form]=id;Object.keys(x).forEach(k=>{let el=f.elements[k];if(el && typeof x[k]!=='object')el.value=x[k]??''});
+ if(collection==='debts'){document.getElementById('debtMonths').value=x.monthsToPay||Math.max(1,(x.installments||[]).length);document.getElementById('debtFrequency').value=x.frequency||'Monthly';document.getElementById('debtFirstDue').value=x.nextDueDate||today();buildDebtSchedule(x.installments||[])}
+ let title={clients:'incomeTitle',taxi:'taxiTitle',ads:'adTitle',wallet:'walletTitle',spending:'spendTitle',subscriptions:'subTitle',debts:'debtTitle'}[collection];document.getElementById(title).textContent='✏️ Edit record';let cancel=document.getElementById('cancel'+form.replace('Form','').replace(/^./,c=>c.toUpperCase()));if(cancel)cancel.classList.remove('hide');showTab(({clients:'income',taxi:'taxi',ads:'ads',wallet:'wallet',spending:'spending',subscriptions:'fixed',debts:'debts'})[collection]);window.scrollTo({top:0,behavior:'smooth'})}
+function softDelete(collection,id){if(collection==='debts'&&(data.debtPayments||[]).some(p=>p.debtId===id)){alert('May payment history pa ang utang na ito. Huwag muna itong i-delete para hindi mawala ang koneksyon ng payment records.');return}if(!confirm('Ilipat ang record sa Recycle Bin?'))return;let ix=data[collection].findIndex(x=>x.id===id);if(ix<0)return;let x=data[collection].splice(ix,1)[0];data.trash.unshift({...x,collection,deleted:Date.now()});persist()}
+function restoreTrash(id){let ix=data.trash.findIndex(x=>x.id===id);if(ix<0)return;let x=data.trash.splice(ix,1)[0],c=x.collection;delete x.collection;delete x.deleted;data[c].unshift(x);persist()}
+function permanentDelete(id){if(!confirm('Permanenteng burahin ang record? Hindi na ito mare-restore.'))return;data.trash=data.trash.filter(x=>x.id!==id);persist()}
+function rowActions(c,x){return `<button class="btn small" onclick="editRecord('${c}','${x.id}')">Edit</button> <button class="btn small danger" onclick="softDelete('${c}','${x.id}')">Delete</button>`}
+function table(rows,headers){return rows.length?`<div class="tablewrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'<div class="muted" style="padding:18px;text-align:center">Wala pang records.</div>'}
+function monthRecords(arr,key='date'){let m=today().slice(0,7);return arr.filter(x=>(x[key]||'').slice(0,7)===m)}
+function roi(a){let contribution=Number(a.revenue)-Number(a.costs);return Number(a.spend)>0?((contribution-Number(a.spend))/Number(a.spend))*100:null}
+
+function shiftDueDate(date,frequency){
+ if(!date)return '';
+ let d=new Date(date+'T12:00:00');
+ if(frequency==='Every 15 days')d.setDate(d.getDate()+15);
+ else if(frequency==='Weekly')d.setDate(d.getDate()+7);
+ else if(frequency==='Annual')d.setFullYear(d.getFullYear()+1);
+ else {let day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);let last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));}
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function renderUpcomingPayments(){
+ let items=[];
+ (data.subscriptions||[]).forEach(x=>{if(x.date)items.push({kind:'Subscription',name:x.name,amount:x.amount,due:(x.paidStatus==='Paid'?(x.nextDueDate||shiftDueDate(x.date,x.frequency||x.cycle||'Monthly')):x.date),frequency:x.frequency||x.cycle||'Monthly',status:x.paidStatus||'Unpaid',method:x.method})});
+ (data.debts||[]).filter(x=>Number(x.remaining)>0).forEach(x=>{
+  const open=(x.installments||[]).filter(i=>i.status!=='Paid');
+  if(open.length)open.forEach((i,n)=>items.push({kind:'Utang',name:x.name+' • Installment '+(i.number||n+1),amount:i.amount,due:i.dueDate,frequency:x.frequency||'Monthly',status:'Due',method:''}));
+  else if(x.nextDueDate)items.push({kind:'Utang',name:x.name,amount:x.monthly||0,due:x.nextDueDate,frequency:x.frequency||'Monthly',status:'Due',method:''});
+ });
+ items.sort((a,b)=>a.due.localeCompare(b.due));
+ let todayStr=today();
+ upcomingPayments.innerHTML=items.length?table(items.map(x=>{let days=Math.round((new Date(x.due+'T12:00:00')-new Date(todayStr+'T12:00:00'))/86400000);let state=days<0?'Overdue':days===0?'Due today':days<=3?'Due in '+days+' day(s)':days<=7?'Due in '+days+' days':'Upcoming';let badge=days<0?'🔴':days<=3?'🟠':'🟢';return `<tr><td>${badge} ${esc(x.kind)}</td><td>${esc(x.name)}</td><td>${esc(x.due)}</td><td>${esc(x.frequency)}</td><td>${money(x.amount)}</td><td>${state}</td></tr>`}),['Type','Name','Due date','Schedule','Expected amount','Reminder']):'<div class="muted" style="padding:16px;text-align:center">Wala pang scheduled payments. Mag-add ng subscription o utang para lumabas dito.</div>';
+}
+function render(){
+ let a=allocation(),goal=Number(data.settings.goal)||100000,pct=Math.min(100,a.savings/goal*100);
+ kSavings.textContent=money(a.savings);kProfit.textContent=money(a.net);kBoost.textContent=money(sum(monthRecords(data.ads,'start'),x=>x.spend));kExpenses.textContent=money(monthlyPaidExpenses());let taxiMonthNow=monthRecords(data.taxi||[]),taxiGrossNow=sum(taxiMonthNow,x=>x.gross),taxiNetNow=sum(taxiMonthNow,taxiNetIncome);kTaxi.textContent=money(taxiNetNow);kTaxiGross.textContent='Gross: '+money(taxiGrossNow)+' • After wallet, gas & food';goalLabel.textContent=pct.toFixed(1)+'% of '+money(goal)+' goal';goalBar.style.width=pct+'%';goalRemaining.textContent=money(Math.max(0,goal-a.savings));
+ allocRows.innerHTML=[['Long-term savings',a.savings],['Gala fund',a.gala],['Wants fund',a.wants],['Total set-aside (20%)',a.savings+a.gala+a.wants],['Available before expenses (80%)',a.available]].map(([n,v])=>`<div class="row"><span>${n}</span><b>${money(v)}</b></div>`).join('');
+ let m=monthRecords(data.clients),me=monthRecords(data.spending),ma=monthRecords(data.ads,'start'),ms=monthRecords(data.subscriptions),mw=monthRecords(data.wallet),mdp=monthRecords(data.debtPayments||[]);
+ let paidSpend=me.filter(x=>(x.status||'Paid')==='Paid'),unpaidSpend=me.filter(x=>x.status==='Unpaid'),paidSubs=ms.filter(x=>(x.paidStatus||'Paid')==='Paid'),unpaidSubs=ms.filter(x=>x.paidStatus==='Unpaid');
+ let gross=sum(m,x=>x.payment),taxiMonth=monthRecords(data.taxi||[]),taxiGross=sum(taxiMonth,x=>x.gross),taxiNet=sum(taxiMonth,taxiNetIncome),combinedGross=gross+taxiGross,combinedNet=sum(m,net)+taxiNet,netMonth=sum(m,net),boostOut=sum(ma,x=>x.spend),savingsMonth=netMonth*data.settings.savings/100;
+ let debtLedgerTotal=sum(mdp,x=>x.amount);
+ let spendingDebt=sum(paidSpend.filter(x=>x.category==='Debt Payment'),x=>x.amount);
+ let paidAds=ma; // ad campaign spend is treated as paid spend when recorded
+ let allPaid=[...paidSpend,...paidSubs.map(x=>({...x,category:'Subscription'})),...mdp.map(x=>({...x,category:'Debt Payment'})),...paidAds.map(x=>({...x,category:'Facebook Ads',amount:x.spend,method:x.method||'Other'}))];
+ let expenseTotal=sum(paidSpend.filter(x=>x.category!=='Debt Payment'),x=>x.amount)+sum(paidSubs,x=>x.amount)+boostOut+debtLedgerTotal+spendingDebt;
+ let methodTotal=(method)=>sum(allPaid.filter(x=>(x.method||'Other')===method),x=>x.amount);
+ let cashPaid=methodTotal('Cash'),gcashPaid=methodTotal('GCash'),bankPaid=methodTotal('Bank'),mayaPaid=methodTotal('Maya'),otherPaid=methodTotal('Other');
+ let petCats=['Dog Food','Cat Food','Pet Diapers','Litter Sand','Other Pet Supplies'];
+ let cashIn=sum(mw.filter(x=>x.type==='Cash In'),x=>x.amount);
+ let cashOut=sum(mw.filter(x=>x.type==='Cash Out'),x=>x.amount);
+ let bankTransfer=sum(mw.filter(x=>x.type==='Transfer to Bank'),x=>x.amount);
+ let cashUnmatched=cashOut-cashPaid;
+ let monthlyOutflow=expenseTotal;
+ monthlyRows.innerHTML=[['ML Pilot gross client payments',money(gross)],['MC Taxi gross earnings',money(taxiGross)],['COMBINED GROSS EARNINGS (ML + MC Taxi)',money(combinedGross)],['MC Taxi net income',money(taxiNet)],['COMBINED NET INCOME (before general expenses)',money(combinedNet)],['Piloter payouts',money(sum(m,x=>x.pilot))],['Direct business costs',money(sum(m,x=>x.cost))],['Net profit',money(netMonth)],['TOTAL ACTUAL EXPENSES (all payment methods)',money(monthlyOutflow)],['Fuel',money(sum(paidSpend.filter(x=>x.category==='Fuel'),x=>x.amount))],['Pet supplies',money(sum(paidSpend.filter(x=>petCats.includes(x.category)),x=>x.amount))],['Subscriptions',money(paidSubs.reduce((a,x)=>a+Number(x.amount||0),0))],['Debt payments',money(debtLedgerTotal+spendingDebt)],['Personal / household / other',money(sum(paidSpend.filter(x=>!['Fuel',...petCats,'Debt Payment'].includes(x.category)),x=>x.amount))],['Facebook boost spend',money(boostOut)],['Paid using Cash',money(cashPaid)],['Paid using GCash',money(gcashPaid)],['Paid using Bank',money(bankPaid)],['Paid using Maya',money(mayaPaid)],['Paid using Other',money(otherPaid)],['GCash Cash In (wallet movement)',money(cashIn)],['GCash Cash Out (wallet movement)',money(cashOut)],['GCash Transfer to Bank (wallet movement)',money(bankTransfer)],['Cash Out less Cash-paid expenses (cash to reconcile)',money(cashUnmatched)],['UNPAID entries (not yet cash out)',money(sum(unpaidSpend,x=>x.amount)+sum(unpaidSubs,x=>x.amount))],['Savings allocation (10%)',money(savingsMonth)],['Gala fund allocation (5%)',money(netMonth*data.settings.gala/100)],['Wants fund allocation (5%)',money(netMonth*data.settings.wants/100)],['Total set aside (20%)',money(savingsMonth+netMonth*data.settings.gala/100+netMonth*data.settings.wants/100)],['AVAILABLE THIS MONTH (net profit − actual expenses − 20% set-aside)',money(netMonth-monthlyOutflow-savingsMonth-netMonth*data.settings.gala/100-netMonth*data.settings.wants/100)]].map(([n,v])=>`<div class="row"><span>${n}</span><b>${v}</b></div>`).join('');
+ let fuels=data.spending.filter(x=>x.category==='Fuel').sort((x,y)=>x.date.localeCompare(y.date)),intervals=fuels.slice(1).map((x,i)=>Math.round((new Date(x.date)-new Date(fuels[i].date))/86400000)).filter(x=>x>=0),avg=intervals.length?sum(intervals,x=>x)/intervals.length:null;
+ let pets=data.spending.filter(x=>['Dog Food','Cat Food','Pet Diapers','Litter Sand','Other Pet Supplies'].includes(x.category));
+ supplyRows.innerHTML=`<div class="row"><span>Fuel spending this month</span><b>${money(sum(me.filter(x=>x.category==='Fuel'),x=>x.amount))}</b></div><div class="row"><span>Average days between refuels</span><b>${avg===null?'Need 2+ fuel records':avg.toFixed(1)+' days'}</b></div><div class="row"><span>Pet supply spending this month</span><b>${money(sum(me.filter(x=>pets.includes(x)),x=>x.amount))}</b></div><div class="row"><span>Pet supplies with duration recorded</span><b>${pets.filter(x=>x.usedUp&&x.date).length}</b></div>`;
+ let adSpend=sum(ma,x=>x.spend),adClients=sum(ma,x=>x.clients),adRev=sum(ma,x=>x.revenue);adRows.innerHTML=`<div class="row"><span>Boost spend this month</span><b>${money(adSpend)}</b></div><div class="row"><span>Clients from boosts</span><b>${adClients}</b></div><div class="row"><span>Revenue attributed</span><b>${money(adRev)}</b></div><div class="row"><span>Campaigns with zero clients</span><b>${ma.filter(x=>Number(x.clients)===0).length}</b></div>`;
+ let recent=[];CATS.forEach(c=>data[c].forEach(x=>recent.push({...x,_c:c})));recent.sort((x,y)=>(y.created||0)-(x.created||0));recent=recent.slice(0,6);
+ document.getElementById('recent').innerHTML=table(recent.map(x=>`<tr><td>${esc(x.date||x.start||x.due||'—')}</td><td>${esc(x.name||x.item||x.party||x.category||x.type||'Record')}</td><td>${esc(x._c)}</td><td>${money(x.amount??x.payment??x.spend??x.remaining??0)}</td></tr>`),['Date','Description','Module','Amount']);
+ renderIncome();renderTaxi();renderAds();renderWallet();renderSpending();renderSubs();renderDebts();renderUpcomingPayments();renderDailyMonitor();renderHistory();updateIncomeCalc();
+}
+function renderDailyMonitor(){
+ const box=document.getElementById('dailyMonitor');if(!box)return;
+ const todayStr=today();
+ const dateObj=d=>new Date(d+'T12:00:00');
+ const days=[];
+ for(let i=13;i>=0;i--){let d=dateObj(todayStr);d.setDate(d.getDate()-i);days.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));}
+ const paidExpenses=[
+  ...(data.spending||[]).filter(x=>(x.status||'Paid')==='Paid').map(x=>({...x,_amount:Number(x.amount)||0,_date:x.date,_label:x.item||x.category||'Expense',_method:x.method||'Other',_type:x.category||'Expense'})),
+  ...(data.subscriptions||[]).filter(x=>(x.paidStatus||'Paid')==='Paid').map(x=>({...x,_amount:Number(x.amount)||0,_date:x.date,_label:x.name||'Subscription',_method:x.method||'Other',_type:'Subscription'})),
+  ...(data.debtPayments||[]).map(x=>({...x,_amount:Number(x.amount)||0,_date:x.date,_label:x.debtName||'Debt payment',_method:x.method||'Other',_type:'Debt payment'})),
+  ...(data.ads||[]).map(x=>({...x,_amount:Number(x.spend)||0,_date:x.start,_label:x.name||'Facebook Ads',_method:x.method||'Other',_type:'Facebook Ads'}))
+ ];
+ // Piloter payouts and direct costs are actual business outflows tied to the client transaction.
+ const clientCosts=(data.clients||[]).map(x=>({_amount:(Number(x.pilot)||0)+(Number(x.cost)||0),_date:x.date,_label:'Piloter + direct client costs',_method:'Not specified',_type:'Client costs'})).filter(x=>x._amount>0);
+ const clientsByDate={};(data.clients||[]).forEach(x=>{if(!x.date)return;(clientsByDate[x.date]??=[]).push(x)});
+ const expensesByDate={};[...paidExpenses,...clientCosts].forEach(x=>{if(!x._date)return;(expensesByDate[x._date]??=[]).push(x)});
+ const methods=['Cash','GCash','Maya','Bank','Other'];
+ const lastClientDates=(data.clients||[]).map(x=>x.date).filter(Boolean).sort();
+ const lastClient=lastClientDates.length?lastClientDates[lastClientDates.length-1]:'';
+ const gap=lastClient?Math.max(0,Math.floor((dateObj(todayStr)-dateObj(lastClient))/86400000)):null;
+ const uniqueClientDays=[...new Set(lastClientDates)].sort();
+ const gaps=uniqueClientDays.slice(1).map((d,i)=>Math.round((dateObj(d)-dateObj(uniqueClientDays[i]))/86400000));
+ const avgGap=gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length:null;
+ const recentClientRows=days.map(d=>{
+  const cs=clientsByDate[d]||[],es=expensesByDate[d]||[];
+  const clientIn=cs.reduce((a,x)=>a+Number(x.payment||0),0);
+  const expenseOut=es.reduce((a,x)=>a+Number(x._amount||0),0);
+  const methodAmounts=methods.map(m=>es.filter(x=>x._method===m).reduce((a,x)=>a+Number(x._amount||0),0));
+  const unclassified=es.filter(x=>x._method==='Not specified').reduce((a,x)=>a+Number(x._amount||0),0);
+  return `<tr><td>${esc(d)}</td><td>${cs.length}</td><td>${money(clientIn)}</td><td>${money(expenseOut)}</td><td>${money(methodAmounts[0])}</td><td>${money(methodAmounts[1]+methodAmounts[2]+methodAmounts[3]+methodAmounts[4])}</td><td>${money(unclassified)}</td></tr>`;
+ });
+ const todayClients=clientsByDate[todayStr]||[],todayExpenses=expensesByDate[todayStr]||[];
+ const todayIncome=todayClients.reduce((a,x)=>a+Number(x.payment||0),0),todayOut=todayExpenses.reduce((a,x)=>a+Number(x._amount||0),0);
+ const noClientDays=days.filter(d=>!(clientsByDate[d]||[]).length).length;
+ box.innerHTML=`<div class="grid">
+  <div class="panel"><div class="muted">Client bookings today</div><div class="kpi">${todayClients.length}</div><div class="hint">Client payments: ${money(todayIncome)}</div></div>
+  <div class="panel"><div class="muted">Expenses today</div><div class="kpi">${money(todayOut)}</div><div class="hint">Paid outflows, all recorded methods</div></div>
+  <div class="panel"><div class="muted">Days since last client</div><div class="kpi">${gap===null?'—':gap+' day(s)'}</div><div class="hint">${lastClient?'Last client: '+esc(lastClient):'No client transaction recorded yet'}</div></div>
+  <div class="panel"><div class="muted">Average gap between client days</div><div class="kpi">${avgGap===null?'Need more records':avgGap.toFixed(1)+' days'}</div><div class="hint">${noClientDays} no-client day(s) in the last 14 days</div></div>
+ </div>
+ <h3 style="margin:16px 0 8px">Daily breakdown — last 14 days</h3>
+ ${table(recentClientRows,['Date','Clients','Client money in','Expenses out','Cash out','Online / other','Client costs*'])}
+ <p class="hint">*Client costs = piloter payout + direct business costs recorded with each client. Shown separately because their payment method is not captured in the client form. Online / other combines GCash, Maya, Bank and Other.</p>`;
+}
+function taxiNetIncome(x){return Number(x.gross||0)-Number(x.walletDeduction||0)-Number(x.gas||0)-Number(x.food||0)-Number(x.other||0)-Number(x.taxiSavings||0)-Number(x.taxiGala||0)-Number(x.taxiWants||0)-Number(x.taxiMotor||0)}
+function renderTaxi(){
+ const rows=data.taxi||[],m=monthRecords(rows);
+ const gross=sum(m,x=>x.gross),wallet=sum(m,x=>x.walletDeduction),gas=sum(m,x=>x.gas),food=sum(m,x=>x.food),other=sum(m,x=>x.other);
+ const savings=sum(m,x=>x.taxiSavings),gala=sum(m,x=>x.taxiGala),wants=sum(m,x=>x.taxiWants),motor=sum(m,x=>x.taxiMotor),setAside=savings+gala+wants+motor;
+ const beforeSetAside=gross-wallet-gas-food-other,net=beforeSetAside-setAside;
+ taxiSummary.innerHTML=[['Days worked this month',m.length],['Gross earnings',money(gross)],['Cash Wallet / commission',money(wallet)],['Gas expense',money(gas)],['Food expense',money(food)],['Other work expenses',money(other)],['Net before fund allocations',money(beforeSetAside)],['Long-term savings set aside',money(savings)],['Gala fund set aside',money(gala)],['Wants fund set aside',money(wants)],['Motor maintenance fund set aside',money(motor)],['Total set aside',money(setAside)],['NET TAKE-HOME AFTER ALL DEDUCTIONS',money(net)],['Average take-home per workday',m.length?money(net/m.length):money(0)]].map(([n,v])=>`<div class="row"><span>${n}</span><b>${v}</b></div>`).join('');
+ taxiTable.innerHTML=table(rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(x.date)}</td><td>${money(x.gross)}</td><td>${money(x.walletDeduction)}</td><td>${money(x.gas)}</td><td>${money(x.food)}</td><td>${money(x.other)}</td><td>${money(x.taxiSavings)}</td><td>${money(x.taxiGala)}</td><td>${money(x.taxiWants)}</td><td>${money(x.taxiMotor)}</td><td><b>${money(taxiNetIncome(x))}</b></td><td>${rowActions('taxi',x)}</td></tr>`),['Date','Gross','Wallet / commission','Gas','Food','Other','Savings','Gala','Wants','Motor fund','Net income','Actions']);
+}
+function renderIncome(){
+ let a=allocation();
+ incomeSummary.innerHTML=[['Client transactions',data.clients.length],['Total client payments',money(sum(data.clients,x=>x.payment))],['Total piloter payouts',money(sum(data.clients,x=>x.pilot))],['Net profit',money(a.net)],['Savings allocated (10%)',money(a.savings)],['Gala fund (5%)',money(a.gala)],['Wants fund (5%)',money(a.wants)]].map(([n,v])=>`<div class="row"><span>${n}</span><b>${v}</b></div>`).join('');
+ const grouped={};
+ (data.clients||[]).forEach(x=>{if(!x.date)return;(grouped[x.date]??=[]).push(x)});
+ const dates=Object.keys(grouped).sort((a,b)=>b.localeCompare(a));
+ const rows=dates.map(d=>{const items=grouped[d],payments=sum(items,x=>x.payment),piloter=sum(items,x=>x.pilot),costs=sum(items,x=>x.cost),net=payments-piloter-costs;return `<tr><td>${esc(d)}</td><td>${items.length}</td><td>${money(payments)}</td><td>${money(piloter)}</td><td>${money(costs)}</td><td><b>${money(net)}</b></td></tr>`});
+ const detailRows=(data.clients||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(x=>`<tr><td>${esc(x.date||'')}</td><td>${esc(x.name||'')}</td><td>${money(x.payment)}</td><td>${money(x.pilot)}</td><td>${money(x.cost)}</td><td><b>${money(Number(x.payment||0)-Number(x.pilot||0)-Number(x.cost||0))}</b></td><td>${rowActions('clients',x)}</td></tr>`);
+ clientDailyReports.innerHTML=(dates.length?table(rows,['Date received','Clients paid','Client payments','Piloter payouts','Direct costs','Net profit']):'<p class="hint">Wala pang client payment records. Kapag may na-encode kang client, lalabas dito ang date at daily totals niya.</p>')+
+ `<h3 style="margin:18px 0 8px">Individual client records — Edit / Delete</h3>`+
+ (detailRows.length?table(detailRows,['Date received','Client','Payment','Piloter payout','Direct costs','Net profit','Actions']):'<p class="hint">Wala pang individual client records.</p>');
+}
+function renderAds(){adSummary.innerHTML=[['Total campaign spend',money(sum(data.ads,x=>x.spend))],['Clients acquired',sum(data.ads,x=>x.clients)],['Attributed revenue',money(sum(data.ads,x=>x.revenue))],['Zero-client campaigns',data.ads.filter(x=>Number(x.clients)===0).length]].map(([n,v])=>`<div class="row"><span>${n}</span><b>${v}</b></div>`).join('');adTable.innerHTML=table(data.ads.map(x=>`<tr><td>${esc(x.name)}<br><span class="muted">${esc(x.start)} – ${esc(x.end||'')}</span></td><td>${money(x.spend)}</td><td>${x.clients}</td><td>${money(x.revenue)}</td><td>${money(Number(x.revenue)-Number(x.costs))}</td><td>${roi(x)===null?'—':roi(x).toFixed(1)+'%'}</td><td>${rowActions('ads',x)}</td></tr>`),['Campaign','Ad spend','Clients','Revenue','Contribution','ROI','Actions'])}
+function renderWallet(){let inc=sum(data.wallet.filter(x=>x.type==='Cash In'),x=>x.amount),cashOut=sum(data.wallet.filter(x=>x.type==='Cash Out'),x=>x.amount),bank=sum(data.wallet.filter(x=>x.type==='Transfer to Bank'),x=>x.amount);walletSummary.innerHTML=[['GCash cash in',money(inc)],['GCash cash out',money(cashOut)],['Transfer to bank',money(bank)],['Net GCash movement',money(inc-cashOut-bank)],['Transaction count',data.wallet.length]].map(([n,v])=>`<div class="row"><span>${n}</span><b>${v}</b></div>`).join('');walletTable.innerHTML=table(data.wallet.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.type)}</td><td>${esc(x.party)}</td><td>${money(x.amount)}</td><td>${rowActions('wallet',x)}</td></tr>`),['Date','Type','Source / destination','Amount','Actions'])}
+function renderSpending(){let f=data.spending.filter(x=>x.category==='Fuel').sort((a,b)=>a.date.localeCompare(b.date));let rows=f.map((x,i)=>{let prev=f[i-1],days=prev?Math.round((new Date(x.date)-new Date(prev.date))/86400000):null;return `<div class="row"><span>${esc(x.date)} • ${money(x.amount)}</span><b>${days===null?'First record':days+' days since last fuel'}</b></div>`}).join('');let pet=data.spending.filter(x=>['Dog Food','Cat Food','Pet Diapers','Litter Sand','Other Pet Supplies'].includes(x.category)).sort((a,b)=>a.date.localeCompare(b.date));spendSummary.innerHTML=(rows||'<p class="hint">Mag-record ng fuel purchase para makalkula ang pagitan ng pagpapagas.</p>')+`<div class="row"><span>Pet supply records</span><b>${pet.length}</b></div>`+pet.map(x=>{let days=Number.isFinite(Number(x.durationDays))?Number(x.durationDays):(x.usedUp?Math.max(0,Math.round((new Date(x.usedUp+'T00:00:00')-new Date(x.date+'T00:00:00'))/86400000)):null);return `<div class="row"><span>${esc(x.category)} • ${esc(x.item)}<br><small class="muted">${esc(x.date)}${x.usedUp?' → '+esc(x.usedUp):' • Current supply / waiting for next purchase'}</small></span><b>${days===null?'In use':days+' days'}</b></div>`}).join('');spendTable.innerHTML=table(data.spending.map(x=>{let isPet=['Dog Food','Cat Food','Pet Diapers','Litter Sand','Other Pet Supplies'].includes(x.category);let days=isPet?(Number.isFinite(Number(x.durationDays))?Number(x.durationDays):(x.usedUp?Math.max(0,Math.round((new Date(x.usedUp+'T00:00:00')-new Date(x.date+'T00:00:00'))/86400000)):null)):null;return `<tr><td>${esc(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.item)}</td><td>${esc(x.quantity)}</td><td>${money(x.amount)}</td><td>${esc(x.status||'Paid')}</td><td>${isPet?(days===null?'In use':days+' days'):'—'}</td><td>${rowActions('spending',x)}</td></tr>`}),['Date','Category','Item','Quantity','Amount','Paid?','Duration','Actions'])}
+function renderSubs(){
+ let thisMonth=monthRecords(data.subscriptions),paid=thisMonth.filter(x=>(x.paidStatus||'Paid')==='Paid'),unpaid=thisMonth.filter(x=>x.paidStatus==='Unpaid');
+ const list=(arr,empty)=>arr.length?arr.map(x=>`<div class="row" style="align-items:flex-start;gap:12px"><div style="min-width:0;flex:1"><b>${esc(x.name||'Unnamed subscription')}</b><div class="hint">${esc(x.date||'No due date')} • ${esc(x.frequency||x.cycle||'Monthly')} • ${esc(x.method||'Payment method not set')}</div></div><b>${money(x.amount)}</b></div>`).join(''):`<p class="hint">${empty}</p>`;
+ subSummary.innerHTML=[
+  ['Payments recorded this month',thisMonth.length],
+  ['Paid this month',money(sum(paid,x=>x.amount))],
+  ['Unpaid this month',money(sum(unpaid,x=>x.amount))]
+ ].map(([n,v])=>`<div class="row"><span>${n}</span><b>${v}</b></div>`).join('')+
+ `<div style="margin-top:14px"><h3 style="margin:8px 0">Unpaid subscriptions this month</h3>${list(unpaid,'Walang unpaid subscription na naka-record para sa buwang ito.')}</div>`+
+ `<div style="margin-top:14px"><h3 style="margin:8px 0">Paid subscriptions this month</h3>${list(paid,'Wala pang paid subscription record ngayong buwan.')}</div>`;
+ subTable.innerHTML=table(data.subscriptions.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name)}</td><td>${money(x.amount)}</td><td>${esc(x.frequency||x.cycle)}</td><td>${esc(x.method)}</td><td>${esc(x.paidStatus||'Unpaid')}</td><td>${rowActions('subscriptions',x)}</td></tr>`),['Next due date','Subscription','Amount','Schedule','Method','Status','Actions'])
+}
+function buildDebtSchedule(existing=[]){
+ const box=document.getElementById('debtScheduleRows');if(!box)return;
+ const months=Math.max(1,Math.min(60,Number(document.getElementById('debtMonths').value)||1));
+ const freq=document.getElementById('debtFrequency').value;
+ const count=months*(freq==='Every 15 days'?2:1);
+ const first=document.getElementById('debtFirstDue').value||today();
+ const rows=[];
+ for(let i=0;i<count;i++){
+  let old=existing[i]||{};
+  let due=old.dueDate|| (i===0?first:shiftDueDate(rows[i-1].dueDate,freq));
+  rows.push({id:old.id||uid(),number:i+1,dueDate:due,amount:Number(old.amount||0),status:old.status||'Unpaid',paidDate:old.paidDate||'',paidAmount:old.paidAmount||0});
+ }
+ box.innerHTML='<div class="tablewrap"><table><thead><tr><th>Payment #</th><th>Due date</th><th>Amount (₱)</th><th>Status</th></tr></thead><tbody>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td><input type="date" data-inst-date="${i}" value="${r.dueDate}" required></td><td><input type="number" data-inst-amount="${i}" min="0" step=".01" value="${r.amount||''}" placeholder="Encode amount" required></td><td>${r.status==='Paid'?'Paid':'Unpaid'}</td></tr>`).join('')+'</tbody></table></div>';
+ box.dataset.rows=JSON.stringify(rows);
+}
+function readDebtSchedule(){
+ const box=document.getElementById('debtScheduleRows');if(!box)return [];
+ let rows=JSON.parse(box.dataset.rows||'[]');
+ return rows.map((r,i)=>({...r,dueDate:box.querySelector(`[data-inst-date="${i}"]`)?.value||r.dueDate,amount:Number(box.querySelector(`[data-inst-amount="${i}"]`)?.value||0)}));
+}
+function submitDebtPayment(){
+ let f=document.getElementById('debtPaymentForm'),o=Object.fromEntries(new FormData(f).entries());
+ if(!f.reportValidity())return;
+ let debt=data.debts.find(x=>x.id===o.debtId);
+ if(!debt){alert('Pumili muna ng existing debt record.');return}
+ o.amount=Number(o.amount||0);
+ if(o.amount<=0){alert('Ilagay ang valid na amount.');return}
+ if(o.amount>Number(debt.remaining)){alert('Mas mataas ang payment kaysa remaining balance.');return}
+ let nextInstallment=(debt.installments||[]).filter(i=>i.status!=='Paid').sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];
+ let payment={id:uid(),debtId:debt.id,debtName:debt.name,date:o.date,amount:o.amount,method:o.method,notes:o.notes||'',installmentId:nextInstallment?.id||'',created:Date.now()};
+ if(nextInstallment){nextInstallment.status='Paid';nextInstallment.paidDate=o.date;nextInstallment.paidAmount=o.amount;}
+ data.debtPayments.unshift(payment);
+ debt.remaining=Math.max(0,Number(debt.remaining)-o.amount);
+ debt.paidStatus='Paid';
+ debt.lastPaymentDate=o.date;
+ let nextOpen=(debt.installments||[]).filter(i=>i.status!=='Paid').sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];
+ debt.nextDueDate=nextOpen?.dueDate||shiftDueDate(debt.nextDueDate||o.date,debt.frequency||'Monthly');
+ persist();resetForm('debtPaymentForm');alert('Debt payment saved. Updated na ang remaining balance.');
+}
+function renderDebts(){
+ let payments=data.debtPayments||[];
+ const activeDebts=data.debts.filter(x=>Number(x.remaining)>0);
+ debtSummary.innerHTML=[
+ ['Total outstanding',money(sum(data.debts,x=>x.remaining))],
+ ['Total paid this month',money(sum(monthRecords(payments),x=>x.amount))],
+ ['Debt payments recorded',payments.length],
+ ['Active debt records',activeDebts.length]
+ ].map(([n,v])=>`<div class="row"><span>${n}</span><b>${v}</b></div>`).join('')+
+ `<div class="debt-creditor-list"><h3 style="margin:16px 0 8px">My creditors / Mga inutangan</h3>`+
+ (activeDebts.length?activeDebts.map(x=>{
+   const next=(x.installments||[]).filter(i=>i.status!=='Paid').sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];
+   const label=(x.name||'Unnamed debt').trim();
+   return `<div class="row" style="align-items:flex-start;gap:12px"><div style="min-width:0;flex:1"><b>${esc(label)}</b><div class="hint">${esc(x.frequency||'Monthly')} • ${next?'Next due: '+esc(next.dueDate):'No unpaid schedule'}</div></div><b>${money(x.remaining)}</b></div>`;
+ }).join(''):`<p class="hint">Wala pang active na utang. Lalabas dito ang pangalan ng bawat inutangan kapag na-encode mo na.</p>`)+`</div>`;
+ let sel=document.getElementById('debtPaymentSelect');
+ if(sel){let old=sel.value;sel.innerHTML='<option value="">Select debt</option>'+data.debts.filter(x=>Number(x.remaining)>0).map(x=>`<option value="${x.id}">${esc(x.name)} — remaining ${money(x.remaining)}</option>`).join('');if(data.debts.some(x=>x.id===old))sel.value=old;}
+ debtTable.innerHTML=table(data.debts.map(x=>{let inst=x.installments||[],left=inst.filter(i=>i.status!=='Paid').length;return `<tr><td>${esc(x.name)}</td><td>${money(x.original)}</td><td>${money(x.remaining)}</td><td>${left?left+' scheduled':'—'}</td><td>${esc(x.frequency||'Monthly')}</td><td>${esc((inst.find(i=>i.status!=='Paid')||{}).dueDate||x.nextDueDate||'—')}</td><td>${esc(x.lastPaymentDate||'—')}</td><td>${rowActions('debts',x)}</td></tr>`}),['Creditor','Original / Principal','Remaining Balance','Payments left','Frequency','Next due','Last paid','Actions']);
+ debtPaymentTable.innerHTML=table(payments.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.debtName)}</td><td>${money(x.amount)}</td><td>${esc(x.method)}</td><td>${esc(x.notes)}</td><td><button class="btn small danger" onclick="deleteDebtPayment('${x.id}')">Delete</button></td></tr>`),['Date paid','Debt','Amount','Method','Notes','Actions']);
+}
+function deleteDebtPayment(id){
+ let p=(data.debtPayments||[]).find(x=>x.id===id);if(!p)return;
+ if(!confirm('Burahin ang debt payment record at ibalik ang amount sa remaining balance?'))return;
+ let debt=data.debts.find(x=>x.id===p.debtId);if(debt){debt.remaining=Number(debt.remaining)+Number(p.amount);let inst=(debt.installments||[]).find(i=>i.id===p.installmentId);if(inst){inst.status='Unpaid';delete inst.paidDate;delete inst.paidAmount;}}
+ data.debtPayments=data.debtPayments.filter(x=>x.id!==id);
+ if(debt){let latest=data.debtPayments.filter(x=>x.debtId===debt.id).sort((a,b)=>b.date.localeCompare(a.date))[0];debt.lastPaymentDate=latest?.date||'';debt.paidStatus=latest?'Paid':'Unpaid';}
+ persist();
+}
+function renderHistory(){let filter=historyFilter.value||'all',items=[];CATS.forEach(c=>{if(filter==='all'||filter===c)data[c].forEach(x=>items.push({...x,_c:c}))});if(filter==='trash')items=data.trash.map(x=>({...x,_trash:true}));items.sort((a,b)=>(b.created||b.deleted||0)-(a.created||a.deleted||0));allTable.innerHTML=table(items.map(x=>x._trash?`<tr><td>${esc(x.collection)}</td><td>${esc(x.name||x.item||x.party||x.category||'Record')}</td><td>${money(x.amount??x.payment??x.spend??x.remaining??0)}</td><td><button class="btn small" onclick="restoreTrash('${x.id}')">Restore</button> <button class="btn small danger" onclick="permanentDelete('${x.id}')">Delete forever</button></td></tr>`:`<tr><td>${esc(x._c)}</td><td>${esc(x.date||x.start||x.due||'—')}</td><td>${esc(x.name||x.item||x.party||x.category||x.type||'Record')}</td><td>${money(x.amount??x.payment??x.spend??x.remaining??0)}</td><td>${rowActions(x._c,x)}</td></tr>`),filter==='trash'?['Module','Description','Amount','Actions']:['Module','Date','Description','Amount','Actions'])}
+function updateIncomeCalc(){let f=incomeForm.elements,n=Math.max(0,Number(f.payment.value)-Number(f.pilot.value)-Number(f.cost.value)),r=data.settings.savings/100;incomeCalc.textContent=`Net profit: ${money(n)} • Savings (${data.settings.savings}%): ${money(n*r)} • Gala: ${money(n*data.settings.gala/100)} • Wants: ${money(n*data.settings.wants/100)}`}
+function showTab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));if(id==='history')renderHistory()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+['payment','pilot','cost'].forEach(k=>incomeForm.elements[k].addEventListener('input',updateIncomeCalc));
+function saveSettings(){let o=formObj('settingsForm');Object.keys(o).forEach(k=>o[k]=Number(o[k]));let total=o.savings+o.gala+o.wants;if(total>100||Object.values(o).some(v=>v<0)){alert('Ang allocation percentages ay hindi puwedeng lumampas sa 100%.');return}delete o.boost;data.settings=o;persist();updateIncomeCalc();alert('Na-save ang allocation settings.')}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function exportCSV(){let rows=[['collection','id','created','date','name','debtId','debtName','payment','pilot','cost','method','source','campaign','notes','start','end','spend','clients','revenue','costs','type','amount','party','category','reference','item','quantity','usedUp','cycle','due','status','original','interest','remaining','monthly','terms','deleted']];CATS.forEach(c=>data[c].forEach(x=>{let r=Array(rows[0].length).fill('');let obj={collection:c,...x};rows[0].forEach((h,i)=>r[i]=obj[h]??'');rows.push(r)}));data.debtPayments.forEach(x=>{let r=Array(rows[0].length).fill('');let obj={collection:'debtPayments',...x};rows[0].forEach((h,i)=>r[i]=obj[h]??'');rows.push(r)});data.trash.forEach(x=>{let r=Array(rows[0].length).fill('');let obj={collection:'trash',...x};rows[0].forEach((h,i)=>r[i]=obj[h]??'');rows.push(r)});download('seonatchi-money-manager-'+today()+'.csv',rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+function parseCSV(text){let rows=[],row=[],v='',q=false;for(let i=0;i<text.length;i++){let c=text[i],n=text[i+1];if(q){if(c==='"'&&n==='"'){v+='"';i++}else if(c==='"')q=false;else v+=c}else if(c==='"')q=true;else if(c===','){row.push(v);v=''}else if(c==='\n'){row.push(v.replace(/\r$/,''));rows.push(row);row=[];v=''}else v+=c}if(v.length||row.length){row.push(v.replace(/\r$/,''));rows.push(row)}return rows}
+function importCSV(ev){let file=ev.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{try{let rows=parseCSV(reader.result),heads=rows.shift(),added=0;rows.forEach(r=>{if(!r.length)return;let o={};heads.forEach((h,i)=>o[h]=r[i]??'');let c=o.collection;if(!CATS.includes(c)&&c!=='debtPayments')return;delete o.collection;o.id=o.id||uid();['payment','pilot','cost','spend','clients','revenue','costs','amount','original','interest','remaining','monthly'].forEach(k=>{if(o[k]!==undefined&&o[k]!=='')o[k]=Number(o[k])});o.created=Number(o.created)||Date.now();if(!Array.isArray(data[c]))data[c]=[];data[c].push(o);added++});persist();alert(`CSV import complete: ${added} records added. Existing records were kept.`)}catch(e){alert('Hindi mabasa ang CSV file. Gamitin ang CSV na in-export mula sa app.')}ev.target.value=''};reader.readAsText(file)}
+function exportJSON(){download('seonatchi-money-manager-full-backup-'+today()+'.json',JSON.stringify(data,null,2),'application/json')}
+function importJSON(ev){let file=ev.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{try{let d=JSON.parse(reader.result);if(!CATS.every(c=>Array.isArray(d[c])))throw Error();if(!Array.isArray(d.debtPayments))d.debtPayments=[];if(confirm('I-restore ang full backup? Papalitan nito ang kasalukuyang data.')){data={...blank(),...d};persist();loadSettings();alert('Full backup restored.')}}catch(e){alert('Invalid JSON backup.')}ev.target.value=''};reader.readAsText(file)}
+function loadSettings(){Object.keys(data.settings).forEach(k=>settingsForm.elements[k].value=data.settings[k])}
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
+loadSettings();initDates();resetForm('incomeForm');resetForm('adForm');resetForm('walletForm');resetForm('spendForm');resetForm('subForm');resetForm('debtForm');resetForm('debtPaymentForm');render();
+</script></body></html>
